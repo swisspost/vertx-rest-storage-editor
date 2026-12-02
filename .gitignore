@@ -4,3 +4,4 @@ test/coverage
 *.zip
 .npmrc
 *.iml
+.grunt-crush-stage
