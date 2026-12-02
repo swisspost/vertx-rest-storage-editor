@@ -7,7 +7,8 @@ module.exports = function(grunt) {
         // clean up build folders
         clean: {
             options: { force: true },
-            build: ['vendor/**', '<%= pkg.name %>-*.zip']
+            build: ['vendor/**', '<%= pkg.name %>-*.zip'],
+            crushStage: ['.grunt-crush-stage']
         },
         copy: {
             vendor: {
@@ -26,6 +27,16 @@ module.exports = function(grunt) {
                     {expand: true, cwd: 'node_modules/jstree/dist', src: ['**/*.js'], dest: 'vendor/jstree'},
                     {expand: true, cwd: 'node_modules/font-awesome', src: ['css/*.min.css', 'css/*.map', 'fonts/**'], dest: 'vendor/font-awesome'},
                 ]
+            },
+            crushSettings: {
+                options: {
+                    process: function(contents) {
+                        return contents.replace("homeUrl: '/eagle'", "homeUrl: '/nemo'");
+                    }
+                },
+                files: [
+                    {src: ['app/js/rest-editor.settings.js'], dest: '.grunt-crush-stage/app/js/rest-editor.settings.js'}
+                ]
             }
         },
         karma: {
@@ -37,7 +48,7 @@ module.exports = function(grunt) {
         compress: {
             main: {
                 options: {
-                    archive: '<%= pkg.name %>-<%= pkg.version %>.zip'
+                    archive: '<%= pkg.name %>-<%= pkg.version %>-eagle.zip'
                 },
                 files: [
                     {src: ['editor.html', 'index.html', 'package.json', 'README.md'], dest: ''},
@@ -51,7 +62,8 @@ module.exports = function(grunt) {
                 },
                 files: [
                     {src: ['editor.html', 'index.html', 'package.json', 'README.md'], dest: 'server/apps/web/rest-editor/'},
-                    {src: ['app/**'], dest: 'server/apps/web/rest-editor/'},
+                    {src: ['app/**', '!app/js/rest-editor.settings.js'], dest: 'server/apps/web/rest-editor/'},
+                    {expand: true, cwd: '.grunt-crush-stage', src: ['app/js/rest-editor.settings.js'], dest: 'server/apps/web/rest-editor/'},
                     {src: ['vendor/**'], dest: 'server/apps/web/rest-editor/'}
                 ]
             }
@@ -67,6 +79,6 @@ module.exports = function(grunt) {
     // default tasks
     grunt.registerTask('build', ['clean', 'copy']);
     grunt.registerTask('test', ['karma']);
-    grunt.registerTask('package', ['compress']);
+    grunt.registerTask('package', ['clean:crushStage', 'copy:crushSettings', 'compress', 'clean:crushStage']);
     grunt.registerTask('default', ['build', 'package']);
 };
