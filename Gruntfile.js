@@ -44,6 +44,16 @@ module.exports = function(grunt) {
                     {src: ['app/**'], dest: ''},
                     {src: ['vendor/**'], dest: ''}
                 ]
+            },
+            crush: {
+                options: {
+                    archive: '<%= pkg.name %>-<%= pkg.version %>-crush.zip'
+                },
+                files: [
+                    {src: ['editor.html', 'index.html', 'package.json', 'README.md'], dest: 'server/apps/web/rest-editor/'},
+                    {src: ['app/**'], dest: 'server/apps/web/rest-editor/'},
+                    {src: ['vendor/**'], dest: 'server/apps/web/rest-editor/'}
+                ]
             }
         }
     });
