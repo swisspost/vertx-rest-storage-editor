@@ -61,7 +61,7 @@ jobs:
           PACKAGE_NAME=$(node -p "require('./package.json').name")
           PACKAGE_VERSION=$(node -p "require('./package.json').version")
           TAG="v${PACKAGE_VERSION}"
-          gh release create "$TAG" "${PACKAGE_NAME}-${PACKAGE_VERSION}.zip" \
+          gh release create "$TAG" "${PACKAGE_NAME}-${PACKAGE_VERSION}.zip" "${PACKAGE_NAME}-${PACKAGE_VERSION}-crush.zip" \
             --target "$GITHUB_SHA" \
             --title "$TAG" \
             --generate-notes \
