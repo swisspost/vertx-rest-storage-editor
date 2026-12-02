@@ -80,6 +80,15 @@
     right: 20px;
 }
 
+#last-loaded {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 12px;
+    line-height: 34px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
 #new-header {
     margin-left: 8px;
     font-size: 12px;

@@ -36,6 +36,22 @@ function log(html) {
     }
 }
 
+function clearLastLoaded() {
+    $("#last-loaded").text("");
+}
+
+function markLastLoaded() {
+    $("#last-loaded").text("Last loaded: " + new Date().toLocaleString(undefined, {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        timeZoneName: "short"
+    }));
+}
+
 function get() {
     logReq("GET "+uri);
     var p = $.ajax(uri, { dataType:"text", headers: getHeaders() });
@@ -48,6 +64,7 @@ function get() {
             editor.getSession().setMode("ace/mode/json");
             editor.getSession().setValue(data);
             reformat();
+            markLastLoaded();
             validate(uri, "GET/out", JSON.parse(data), validateLog);
         } else {
             var mimeType = mimeTypes[type.split(';')[0]];
@@ -59,6 +76,7 @@ function get() {
                     } else {
                         setBinary(true, true);
                     }
+                    markLastLoaded();
                     return;
                 } else {
                     if(mimeType[1]) {
@@ -78,6 +96,7 @@ function get() {
             }
             $("#reformat").hide();
             editor.getSession().setValue(data);
+            markLastLoaded();
         }
     });
     p.fail( function(xhr, status, err)
@@ -181,9 +200,29 @@ function del() {
 }
 
 function openHeader() {
-    $("#header-button").hide();
-    $("#new-header-container").show();
-    $("#new-header").focus();
+    BootstrapDialog.show({
+        title: 'Add Header',
+        message: '<input autocomplete="on" id="dialog-new-header" type="text" class="form-control" placeholder="New Header&hellip;">',
+        buttons: [{
+            label: 'Add',
+            cssClass: 'btn-primary',
+            action: function(dialog) {
+                var headerValue = $('#dialog-new-header').val();
+                if(headerValue) {
+                    addHeader(headerValue);
+                    dialog.close();
+                }
+            }
+        }, {
+            label: 'Cancel',
+            action: function(dialog) {
+                dialog.close();
+            }
+        }],
+        onshown: function(dialog) {
+            $('#dialog-new-header').focus();
+        }
+    });
 }
 
 function closeHeader() {
@@ -285,6 +324,7 @@ function setBinary(value, load) {
 }
 
 function initEmpty() {
+    clearLastLoaded();
     var mimeType = mimeTypes[defaultType];
     var path;
     if(mimeType) {
@@ -318,6 +358,7 @@ function initEmpty() {
 }
 
 function init() {
+    clearLastLoaded();
     $.cookie.json = true;
     if ($('#sourceUrl').val()) {
         uri = $('#sourceUrl').val();
