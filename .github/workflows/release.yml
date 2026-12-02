@@ -7,7 +7,7 @@ on:
       - master
 
 permissions:
-  contents: read # to be able to publish a GitHub release
+  contents: write # to be able to publish a GitHub release
   id-token: write # to enable use of OIDC for trusted publishing and npm provenance
 
 env:
@@ -49,5 +49,20 @@ jobs:
         run: npm publish --dry-run
 
       - name: Release
+        id: npm_publish
         if: github.ref_name == 'master' && github.event_name != 'pull_request' && github.repository == 'swisspost/vertx-rest-storage-editor'
         run: npm publish
+
+      - name: Create GitHub release
+        if: steps.npm_publish.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PACKAGE_NAME=$(node -p "require('./package.json').name")
+          PACKAGE_VERSION=$(node -p "require('./package.json').version")
+          TAG="v${PACKAGE_VERSION}"
+          gh release create "$TAG" "${PACKAGE_NAME}-${PACKAGE_VERSION}.zip" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --generate-notes \
+            --repo "$GITHUB_REPOSITORY"
