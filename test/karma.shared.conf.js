@@ -11,10 +11,10 @@ module.exports = function () {
         // list of files / patterns to load in the browser
         files: [
             'vendor/jquery.js',
+            'node_modules/jquery.cookie/jquery.cookie.js',
             'vendor/jquery-ui.min.js',
             'vendor/jstree/jstree.min.js',
             'app/js/rest-editor.settings.js',
-            'app/js/tree.js',
             'app/js/editor/editor.js',
             'node_modules/jquery-mockjax/dist/jquery.mockjax.js',
             'vendor/bootstrap.js',
